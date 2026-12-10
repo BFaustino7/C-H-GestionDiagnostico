@@ -1,5 +1,6 @@
 from django.http import JsonResponse
 
+
 def api_success(data=None):
     response = {'status': 'success'}
     if data:

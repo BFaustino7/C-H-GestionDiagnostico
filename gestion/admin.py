@@ -1,6 +1,16 @@
 from django.contrib import admin
 from django.utils.html import mark_safe
-from .models import Cliente, Equipo, FichaTecnica, Producto, OrdenReparacion, DetalleInsumo, NotaTecnica, FotoEquipo
+
+from .models import (
+    Cliente,
+    DetalleInsumo,
+    Equipo,
+    FichaTecnica,
+    FotoEquipo,
+    NotaTecnica,
+    OrdenReparacion,
+    Producto,
+)
 
 # --- 1. CONFIGURACIÓN DE INLINES (Tablas dentro de otras) ---
 

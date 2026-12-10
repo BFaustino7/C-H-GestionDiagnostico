@@ -1,25 +1,40 @@
 import json
-from django.core.paginator import Paginator
-from django.db.models import Q, Count
-from django.http import JsonResponse
-from django.shortcuts import render, get_object_or_404, redirect
-from django.contrib import messages
-from django.utils import timezone
 from datetime import datetime
 
-# --- MODELOS Y FORMULARIOS ---
-from .models import OrdenReparacion, Equipo, FichaTecnica, Producto, Cliente, ConfiguracionSistema, EventoCalendario
-from .forms import (ClienteForm, EquipoForm, OrdenIngresoForm, 
-                    OrdenTecnicaForm, EspecificacionesForm, EventoCalendarioForm,
-                    ConfiguracionSistemaForm, RegistroUsuarioForm)
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.core.paginator import Paginator
+from django.db.models import Count, Q
+from django.http import JsonResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 
 # --- CAPAS DE ABSTRACCIÓN (MODULARIZACIÓN) ---
 from . import query_selectors as sel  # Nombre corregido
 from . import services as svc
+from .forms import (
+    ClienteForm,
+    ConfiguracionSistemaForm,
+    EquipoForm,
+    EspecificacionesForm,
+    EventoCalendarioForm,
+    OrdenIngresoForm,
+    OrdenTecnicaForm,
+    RegistroUsuarioForm,
+)
 
+# --- MODELOS Y FORMULARIOS ---
+from .models import (
+    Cliente,
+    ConfiguracionSistema,
+    Equipo,
+    EventoCalendario,
+    FichaTecnica,
+    OrdenReparacion,
+)
 from .services import ServicioCalendario
-from .utils import api_success, api_error
-from django.contrib.auth.decorators import login_required
+from .utils import api_error, api_success
+
 
 @login_required
 def tablero_principal(request):

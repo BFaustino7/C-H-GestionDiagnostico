@@ -1,10 +1,13 @@
 import calendar
 from collections import defaultdict
-from datetime import datetime, timedelta
+from datetime import datetime
 from decimal import Decimal, InvalidOperation
+
 from django.db import transaction
-from .models import FichaTecnica, Producto, DetalleInsumo, OrdenReparacion, EventoCalendario
-from .constants import ESTADOS_ORDEN, ESTADOS_EN_PROCESO, ESTADOS_PARA_ENTREGAR, ESTADOS_ENTREGADOS
+
+from .constants import ESTADOS_ORDEN
+from .models import DetalleInsumo, EventoCalendario, FichaTecnica, OrdenReparacion, Producto
+
 
 @transaction.atomic
 def registrar_nuevo_ingreso(cliente_form, equipo_form, orden_form):

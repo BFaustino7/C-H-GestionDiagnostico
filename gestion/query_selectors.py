@@ -1,9 +1,11 @@
 from datetime import timedelta
 
-from django.db.models import Q, Max
+from django.db.models import Max, Q
 from django.utils import timezone
-from .models import OrdenReparacion, Cliente, Equipo
+
 from .constants import ESTADOS_EN_PROCESO
+from .models import Cliente, Equipo, OrdenReparacion
+
 
 def get_equipos_con_stats(tipo_filtro=None):
     # Usamos annotate para traer la fecha de la última orden de cada equipo en una sola consulta

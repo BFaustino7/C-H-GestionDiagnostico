@@ -1,6 +1,10 @@
+from django.contrib.auth.models import User  # Importamos la tabla de usuarios/técnicos
 from django.db import models
-from django.contrib.auth.models import User # Importamos la tabla de usuarios/técnicos
-from .constants import ESTADOS_ORDEN, ESTADOS_ORDEN_DICT, ESTADOS_EN_PROCESO, ESTADOS_PARA_ENTREGAR, TIPOS_EQUIPO
+
+from .constants import (
+    TIPOS_EQUIPO,
+)
+
 
 # --- 1. PERSONAS ---
 class Cliente(models.Model):

@@ -1,0 +1,15 @@
+repos:
+  - repo: local
+    hooks:
+      - id: ruff
+        name: ruff
+        entry: uv run ruff check --fix
+        language: system
+        types: [python]
+        pass_filenames: false
+
+      - id: django-check
+        name: django check
+        entry: uv run python manage.py check --settings=nucleo.settings.test
+        language: system
+        pass_filenames: false

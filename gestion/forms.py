@@ -1,8 +1,17 @@
 from django import forms
+from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
 from django.utils import timezone
-from django.contrib.auth.models import User
-from .models import Cliente, Equipo, OrdenReparacion, FichaTecnica, EventoCalendario, ConfiguracionSistema
+
+from .models import (
+    Cliente,
+    ConfiguracionSistema,
+    Equipo,
+    EventoCalendario,
+    FichaTecnica,
+    OrdenReparacion,
+)
+
 
 class IndustrialForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
