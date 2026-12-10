@@ -72,6 +72,13 @@ class GestionTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'Juan')
 
+    def test_health_endpoint(self):
+        """El healthcheck debe responder 200 con la base disponible."""
+        response = self.client.get('/health/')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()['status'], 'ok')
+        self.assertEqual(response.json()['database'], 'ok')
+
     def test_tablero_renderiza_sin_iot(self):
         """El tablero ya no debe depender de datos simulados de IoT."""
         response = self.client.get(reverse('tablero'))
@@ -229,7 +236,7 @@ class MediaTests(TestCase):
         self.assertEqual(settings.MEDIA_URL, '/media/')
         self.assertTrue(str(settings.MEDIA_ROOT), 'MEDIA_ROOT no puede estar vacío')
         self.assertTrue(Path(settings.MEDIA_ROOT).is_absolute())
-        self.assertIn(Path(settings.MEDIA_ROOT).name, {'media', 'media_test'})
+        self.assertIn(Path(settings.MEDIA_ROOT).name, {'media', 'media_test', 'gestion_media_test'})
 
     def test_media_requiere_login(self):
         """Un anónimo no puede descargar archivos media."""

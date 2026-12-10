@@ -2,7 +2,21 @@ import os
 from pathlib import Path
 from django.conf import settings
 from django.contrib.auth.decorators import login_required
-from django.http import FileResponse, Http404
+from django.db import connection
+from django.http import FileResponse, Http404, JsonResponse
+
+
+def health(request):
+    """Healthcheck para Docker/uptime. No expone detalles internos."""
+    try:
+        connection.ensure_connection()
+        database = 'ok'
+        status = 200
+    except Exception:
+        database = 'error'
+        status = 503
+    payload = {'status': 'ok' if status == 200 else 'error', 'database': database}
+    return JsonResponse(payload, status=status)
 
 
 @login_required

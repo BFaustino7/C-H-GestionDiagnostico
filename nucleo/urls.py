@@ -2,16 +2,19 @@ from django.contrib import admin
 from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
-from .views import servir_media
+from .views import health, servir_media
 
 urlpatterns = [
     # 1. Ruta del Panel de Administración
     path('admin/', admin.site.urls),
 
-    # 2. Ruta Principal: Le dice a Django "Busca las rutas en la carpeta gestion"
+    # 2. Healthcheck para Docker/uptime
+    path('health/', health, name='health'),
+
+    # 3. Ruta Principal: Le dice a Django "Busca las rutas en la carpeta gestion"
     path('', include('gestion.urls')),
 
-    # 3. Rutas de medios (solo cuando DEBUG=False, para producción en LAN)
+    # 4. Rutas de medios (solo cuando DEBUG=False, para producción en LAN)
     path('media/<path:ruta>', servir_media, name='servir_media'),
 ]
 

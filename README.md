@@ -1,0 +1,127 @@
+# C&H Gestión Diagnóstico
+
+Sistema de gestión para taller de refrigeración: clientes, equipos, órdenes de reparación, agenda, insumos, configuración y remitos.
+
+## Stack
+
+- Python 3.13 + Django 5.2
+- PostgreSQL 17
+- Gunicorn (servidor WSGI)
+- WhiteNoise (archivos estáticos)
+- Tailwind CSS (CSS compilado)
+- Docker + Docker Compose
+
+## Requisitos
+
+- Docker Engine
+- Docker Compose v2 (`docker compose`)
+- Si tu usuario no está en el grupo `docker`, ejecutá `newgrp docker` o abrí una sesión nueva.
+
+## Configuración
+
+1. Copiá el archivo de ejemplo:
+
+```bash
+cp .env.example .env
+```
+
+2. Generá una `SECRET_KEY` y una contraseña de base seguras:
+
+```bash
+python3 -c "import secrets; print(secrets.token_urlsafe(64))"
+```
+
+3. Editá `.env` con esos valores. El archivo `.env` no se commitea.
+
+Variables principales:
+
+| Variable | Uso |
+|---|---|
+| `SECRET_KEY` | Firma de sesiones/CSRF. Obligatoria en producción. |
+| `DEBUG` | `True` solo en desarrollo. |
+| `ALLOWED_HOSTS` | Hosts permitidos, separados por coma. |
+| `CSRF_TRUSTED_ORIGINS` | Orígenes HTTPS confiables para POST. |
+| `POSTGRES_DB` / `POSTGRES_USER` / `POSTGRES_PASSWORD` | Credenciales de PostgreSQL. |
+| `DB_HOST` / `DB_PORT` | Dentro de Docker: `db` / `5432`. |
+| `GUNICORN_WORKERS` / `GUNICORN_TIMEOUT` | Workers y timeout de Gunicorn. |
+
+## Levantar la aplicación
+
+```bash
+docker compose up --build -d
+docker compose logs -f web
+```
+
+La app queda en <http://localhost:8000>.
+
+Crear un administrador:
+
+```bash
+docker compose exec web python manage.py createsuperuser
+```
+
+Cargar datos de demostración:
+
+```bash
+docker compose exec web python manage.py seed_demo
+```
+
+Resetear la demo:
+
+```bash
+docker compose exec web python manage.py seed_demo --reset
+```
+
+## Tests
+
+Los tests usan SQLite en memoria y no tocan la base de Docker:
+
+```bash
+docker compose exec web python manage.py test --settings=nucleo.settings.test
+```
+
+También podés correrlos fuera de Docker con el virtualenv:
+
+```bash
+.venv/bin/python manage.py test --settings=nucleo.settings.test
+```
+
+## Estructura de settings
+
+```
+nucleo/settings/
+├── base.py   # configuración común
+├── dev.py    # desarrollo local / Docker sin TLS
+├── prod.py   # producción: exige SECRET_KEY, ALLOWED_HOSTS y CSRF_TRUSTED_ORIGINS
+└── test.py   # SQLite en memoria y hashing rápido
+```
+
+`manage.py` usa `dev` por defecto. Docker define `DJANGO_SETTINGS_MODULE=nucleo.settings.dev`.
+En producción se usa `nucleo.settings.prod` y el proceso falla si faltan variables críticas.
+
+## Base de datos
+
+PostgreSQL corre en el contenedor `db` y persiste en el volumen `pgdata`.
+`docker compose down` detiene los contenedores pero **no** borra los datos.
+`docker compose down -v` elimina también los volúmenes (destructivo).
+
+Backup manual:
+
+```bash
+docker compose exec db pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" > backup.sql
+```
+
+## Archivos media
+
+Las fotos subidas se guardan en el volumen `media`, montado en `/app/media`.
+No se commitean al repositorio.
+
+## Producción
+
+La configuración de producción (`nucleo.settings.prod`) incluye:
+
+- `SECURE_SSL_REDIRECT`, cookies seguras y HSTS.
+- `SECURE_PROXY_SSL_HEADER` para Cloudflare Tunnel.
+- `CompressedManifestStaticFilesStorage` para WhiteNoise.
+
+El despliegue con dominio, Cloudflare Tunnel y backups queda para la Fase 2 del roadmap.
