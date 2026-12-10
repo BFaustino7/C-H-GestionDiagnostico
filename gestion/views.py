@@ -4,12 +4,11 @@ from django.db.models import Q, Count
 from django.http import JsonResponse
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib import messages
-from django.contrib.auth import login as auth_login
 from django.utils import timezone
 from datetime import datetime
 
 # --- MODELOS Y FORMULARIOS ---
-from .models import OrdenReparacion, Equipo, FichaTecnica, Producto, Cliente, ConfiguracionSistema, Alarma, EventoCalendario
+from .models import OrdenReparacion, Equipo, FichaTecnica, Producto, Cliente, ConfiguracionSistema, EventoCalendario
 from .forms import (ClienteForm, EquipoForm, OrdenIngresoForm, 
                     OrdenTecnicaForm, EspecificacionesForm, EventoCalendarioForm,
                     ConfiguracionSistemaForm, RegistroUsuarioForm)
@@ -18,7 +17,6 @@ from .forms import (ClienteForm, EquipoForm, OrdenIngresoForm,
 from . import query_selectors as sel  # Nombre corregido
 from . import services as svc
 
-from iot.iot_simulador import generar_datos_banco_pruebas
 from .services import ServicioCalendario
 from .utils import api_success, api_error
 from django.contrib.auth.decorators import login_required
@@ -26,13 +24,11 @@ from django.contrib.auth.decorators import login_required
 @login_required
 def tablero_principal(request):
     ordenes_taller = sel.get_ordenes_tablero()
-    equipos_monitoreo = ordenes_taller.filter(estado__in=sel.ESTADOS_EN_PROCESO)
 
     return render(request, 'gestion/tablero.html', {
         'ordenes_en_proceso': ordenes_taller,
         'ordenes_para_entregar': sel.get_ordenes_para_entregar(),
         'ordenes_entregadas': sel.get_ordenes_recientes_entregadas(),
-        'banco_pruebas': generar_datos_banco_pruebas(equipos_monitoreo),
     })
 
 @login_required
@@ -230,7 +226,7 @@ def configuracion_sistema(request):
         form = ConfiguracionSistemaForm(request.POST, instance=config)
         if form.is_valid():
             form.save()
-            messages.success(request, 'Configuración, umbrales y tarifas actualizadas en el sistema SCADA.')
+            messages.success(request, 'Configuración, umbrales y tarifas actualizadas correctamente.')
             return redirect('configuracion')
     else:
         form = ConfiguracionSistemaForm(instance=config)
@@ -259,47 +255,8 @@ def registro_usuario(request):
     if request.method == 'POST':
         form = RegistroUsuarioForm(request.POST)
         if form.is_valid():
-            user = form.save()
-            auth_login(request, user)
+            form.save()
             return redirect('tablero')
     else:
         form = RegistroUsuarioForm()
     return render(request, 'gestion/registro.html', {'form': form})
-
-@login_required
-def alarmas_diagnosticos(request):
-    alarmas = Alarma.objects.all()
-    filtro = request.GET.get('filtro', 'pendientes')
-    if filtro == 'pendientes':
-        alarmas = alarmas.exclude(atendida=True)
-    elif filtro == 'criticas':
-        alarmas = alarmas.filter(nivel='CRITICO')
-    config = ConfiguracionSistema.obtener()
-    return render(request, 'gestion/alarmas_diagnosticos.html', {
-        'alarmas': alarmas,
-        'filtro': filtro,
-        'config': config,
-        'total_pendientes': Alarma.objects.exclude(atendida=True).count(),
-        'total_criticas': Alarma.objects.filter(nivel='CRITICO').count(),
-        'total_todas': Alarma.objects.count(),
-    })
-
-@login_required
-def atender_alarma(request, alarma_id):
-    alarma = get_object_or_404(Alarma, pk=alarma_id)
-    alarma.atendida = True
-    alarma.save()
-    return redirect(request.META.get('HTTP_REFERER', 'alarmas_diagnosticos'))
-
-@login_required
-def simular_alarma_api(request):
-    if request.method == 'POST':
-        Alarma.objects.create(
-            tag=f'ALM-{Alarma.objects.count() + 101}',
-            timestamp=timezone.now(),
-            mensaje='Alarma de prueba SCADA - verificar sistema',
-            nivel='ADVERTENCIA',
-            origen='Banco IoT - Simulación manual',
-        )
-        return api_success()
-    return api_error(message='Método no permitido', status=405)

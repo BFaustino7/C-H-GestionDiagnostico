@@ -5,14 +5,14 @@
     <link rel="apple-touch-icon" href="{% static 'icono.png' %}">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}C&H Refrigeración - SCADA{% endblock %}</title>
+    <title>{% block title %}C&H Refrigeración{% endblock %}</title>
 
     <!-- Google Fonts: Inter + JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
 
-    <!-- Compiled Tailwind CSS + SCADA Design System -->
+    <!-- Compiled Tailwind CSS + Design System -->
     <link rel="stylesheet" href="{% static 'css/app.css' %}">
 
     <!-- Chart.js (used by tablero) -->
@@ -139,29 +139,6 @@
                     <path d="M3 10h18"/>
                 </svg>
                 <span class="max-lg:hidden">Calendario</span>
-            </a>
-
-            <!-- Alarmas -->
-            <a href="{% url 'alarmas_diagnosticos' %}"
-               class="flex items-center px-5 py-3.5 text-[#888] no-underline text-[0.95rem] font-medium
-                      border-l-[3px] border-transparent transition-all duration-200
-                      hover:bg-[#2a2a2a] hover:text-white hover:border-[#ffcc00]
-                      max-lg:justify-center max-lg:px-0 max-lg:py-4
-                      {% block nav_alarmas %}{% endblock %}">
-                <!-- Bell -->
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
-                     fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                     class="shrink-0 max-lg:mr-0 mr-3 max-lg:text-[1.4rem]">
-                    <path d="M10.268 21a2 2 0 0 0 3.464 0"/>
-                    <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>
-                </svg>
-                <span class="max-lg:hidden">Alarmas</span>
-                {% if alarmas_activas_count %}
-                <span class="max-lg:hidden"
-                      style="background-color:#c62828; color:#ffffff; padding:2px 8px; margin-left:8px; font-family:'JetBrains Mono',monospace; font-size:0.7rem; font-weight:700; border:1px solid #000000;">
-                    {{ alarmas_activas_count }}
-                </span>
-                {% endif %}
             </a>
 
             <!-- Configuración -->

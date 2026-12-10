@@ -93,7 +93,7 @@ class ConfiguracionSistemaForm(IndustrialForm):
         choices=[
             ('Administrador del Sistema', 'Administrador del Sistema'),
             ('Jefe de Taller Frigorífico', 'Jefe de Taller Frigorífico'),
-            ('Técnico Especialista SCADA', 'Técnico Especialista SCADA'),
+            ('Técnico Especialista SCADA', 'Técnico Especialista'),
             ('Ingeniero de Mantenimiento', 'Ingeniero de Mantenimiento'),
         ]
     )

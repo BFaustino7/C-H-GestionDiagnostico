@@ -141,7 +141,6 @@ class OrdenReparacion(models.Model):
     # --- 3. ESTADO Y METADATOS ---
     estado = models.CharField(max_length=20, choices=ESTADOS, default='PENDIENTE')
     estado_pago = models.CharField(max_length=20, choices=ESTADOS_PAGO, default='DEBE') 
-    en_banco_pruebas = models.BooleanField(default=False, help_text="Activa el panel SCADA para este equipo") 
     fecha_ingreso = models.DateTimeField(auto_now_add=True)
     
     # --- 4. TEXTOS (DESCRIPCIONES Y DIAGNÓSTICOS) ---
@@ -206,25 +205,3 @@ class EventoCalendario(models.Model):
 
     def __str__(self):
         return f"{self.get_tipo_display()} - {self.titulo}"
-
-# --- 5. ALARMAS SCADA ---
-class Alarma(models.Model):
-    NIVELES = [
-        ('CRITICO', 'Crítico'),
-        ('ADVERTENCIA', 'Advertencia'),
-        ('INFO', 'Info'),
-    ]
-    tag = models.CharField(max_length=50)
-    timestamp = models.DateTimeField()
-    mensaje = models.CharField(max_length=255)
-    nivel = models.CharField(max_length=20, choices=NIVELES, default='INFO')
-    atendida = models.BooleanField(default=False)
-    origen = models.CharField(max_length=200, blank=True)
-
-    class Meta:
-        verbose_name = 'Alarma'
-        verbose_name_plural = 'Alarmas'
-        ordering = ['-timestamp']
-
-    def __str__(self):
-        return f'{self.tag} [{self.nivel}] {self.mensaje}'

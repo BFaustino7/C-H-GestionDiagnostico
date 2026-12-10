@@ -4,7 +4,7 @@ from datetime import datetime, timedelta
 from decimal import Decimal, InvalidOperation
 from django.db import transaction
 from .models import FichaTecnica, Producto, DetalleInsumo, OrdenReparacion, EventoCalendario
-from .constants import ESTADOS_EN_PROCESO, ESTADOS_PARA_ENTREGAR, ESTADOS_ENTREGADOS
+from .constants import ESTADOS_ORDEN, ESTADOS_EN_PROCESO, ESTADOS_PARA_ENTREGAR, ESTADOS_ENTREGADOS
 
 @transaction.atomic
 def registrar_nuevo_ingreso(cliente_form, equipo_form, orden_form):
@@ -61,7 +61,8 @@ def guardar_detalle_orden(orden, ficha, equipo, data):
         except InvalidOperation:
             errores.append("Costo de mano de obra inválido")
     if 'estado' in data and data['estado']:
-        if data['estado'] in ESTADOS_EN_PROCESO:
+        estados_validos = {codigo for codigo, _ in ESTADOS_ORDEN}
+        if data['estado'] in estados_validos:
             orden.estado = data['estado']
         else:
             errores.append(f"Estado inválido: {data['estado']}")
@@ -120,7 +121,7 @@ class ServicioCalendario:
         fecha_inicio = datetime(anio, mes, 1, 0, 0, 0)
         fecha_fin = datetime(anio, mes, ultimo_dia, 23, 59, 59)
         
-        # 2. Consultar BD (El __range es vital para MSSQL)
+        # 2. Consultar BD (El __range filtra por rango de fechas)
         eventos = EventoCalendario.objects.select_related('orden__equipo__cliente').filter(fecha_hora__range=(fecha_inicio, fecha_fin))
         ordenes = OrdenReparacion.objects.filter(fecha_ingreso__range=(fecha_inicio, fecha_fin), estado__in=['PENDIENTE', 'DIAGNOSTICO'])
 

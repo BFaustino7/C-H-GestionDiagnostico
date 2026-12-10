@@ -1,5 +1,5 @@
 """
-Configuración de testing con SQLite para evitar problemas con MSSQL en el entorno de desarrollo.
+Configuración de testing con SQLite para evitar dependencias de PostgreSQL en desarrollo.
 """
 from .settings import *  # noqa
 

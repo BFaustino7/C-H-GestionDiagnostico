@@ -1,7 +1,9 @@
-from django.db.models import Q, Max, F
+from datetime import timedelta
+
+from django.db.models import Q, Max
 from django.utils import timezone
-from .models import OrdenReparacion, Cliente, Equipo, Producto
-from .constants import ESTADOS_EN_PROCESO, ESTADOS_PARA_ENTREGAR, ESTADOS_ENTREGADOS
+from .models import OrdenReparacion, Cliente, Equipo
+from .constants import ESTADOS_EN_PROCESO
 
 def get_equipos_con_stats(tipo_filtro=None):
     # Usamos annotate para traer la fecha de la última orden de cada equipo en una sola consulta
@@ -13,7 +15,7 @@ def get_equipos_con_stats(tipo_filtro=None):
     
     # Cálculos de Service (Basado en los 90 días que definiste en el HTML)
     # Un equipo está "OK" si tuvo service hace menos de 90 días
-    limite_ok = ahora - timezone.timedelta(days=90)
+    limite_ok = ahora - timedelta(days=90)
     
     counts = {
         'count_total': base.count(),
@@ -66,27 +68,6 @@ def buscar_clientes(query=None):
         ).distinct() # El distinct evita duplicados si el texto coincide en dos campos
         
     return clientes
-
-def get_equipos_con_stats(tipo_filtro=None):
-    base = Equipo.objects.select_related('cliente').prefetch_related('ficha').all()
-    
-    # Contadores
-    counts = {
-        'count_total': base.count(),
-        'count_split': base.filter(tipo='SPLIT').count(),
-        'count_heladera': base.filter(Q(tipo='HELADERA') | Q(tipo='COMERCIAL')).count(),
-        'count_lavarropas': base.filter(tipo='LAVARROPAS').count(),
-    }
-
-    # Filtrado
-    if tipo_filtro:
-        tipo_upper = tipo_filtro.upper()
-        if tipo_upper == 'HELADERA':
-            base = base.filter(Q(tipo='HELADERA') | Q(tipo='COMERCIAL'))
-        else:
-            base = base.filter(tipo=tipo_upper)
-            
-    return base, counts
 
 def get_historial_equipo(equipo_id):
     return OrdenReparacion.objects.filter(equipo_id=equipo_id).order_by('-fecha_ingreso')

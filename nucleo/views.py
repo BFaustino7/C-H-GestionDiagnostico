@@ -8,8 +8,11 @@ from django.http import FileResponse, Http404
 @login_required
 def servir_media(request, ruta):
     """Sirve archivos de media de forma segura solo para usuarios autenticados."""
-    ruta_segura = (Path(settings.MEDIA_ROOT) / ruta).resolve()
-    if not str(ruta_segura).startswith(str(Path(settings.MEDIA_ROOT).resolve())):
+    media_root = Path(settings.MEDIA_ROOT).resolve()
+    ruta_segura = (media_root / ruta).resolve()
+    try:
+        ruta_segura.relative_to(media_root)
+    except ValueError:
         raise Http404
     if not ruta_segura.is_file():
         raise Http404

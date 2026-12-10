@@ -19,7 +19,7 @@ SECRET_KEY = os.getenv('SECRET_KEY', 'django-insecure-clave-por-defecto-desarrol
 DEBUG = os.getenv('DEBUG', 'False') == 'True'
 
 # Modo produccion explicito (tunel Cloudflare / exposicion a internet).
-# Se define desde el script de arranque de produccion, no en .env de desarrollo.
+# Se define desde el entorno de produccion (PRODUCTION=True), no en .env de desarrollo.
 PRODUCTION = os.getenv('PRODUCTION', 'False') == 'True'
 
 if PRODUCTION:
@@ -74,7 +74,6 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
-                'gestion.context_processors.site_stats',
             ],
         },
     },
@@ -106,6 +105,10 @@ USE_TZ = True
 STATIC_URL = 'static/'
 STATICFILES_DIRS = [BASE_DIR / 'nucleo' / 'static',]
 STATIC_ROOT = BASE_DIR / 'staticfiles'
+
+# Archivos multimedia (fotos de equipos, documentos)
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'
 
 # Default primary key field type
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
