@@ -5,6 +5,7 @@ import unittest
 from datetime import timedelta
 from pathlib import Path
 
+from auditlog.models import LogEntry
 from django.conf import settings
 from django.contrib.auth.models import User
 from django.http import Http404
@@ -24,7 +25,7 @@ class GestionTests(TestCase):
     def setUp(self):
         """Crear un usuario técnico para las pruebas."""
         self.user = User.objects.create_user(username='tecnico', password='clave12345')
-        self.client.login(username='tecnico', password='clave12345')
+        self.client.force_login(self.user)
 
     def test_ingreso_equipo_flow(self):
         """Test que el flujo completo de ingreso de equipo funcione."""
@@ -139,6 +140,35 @@ class GestionTests(TestCase):
         return OrdenReparacion.objects.create(
             equipo=equipo, estado='REPARACION', falla_declarada='No enfría'
         )
+
+    def test_auditlog_registra_cambio_de_estado(self):
+        """Auditlog debe guardar el cambio de estado con su actor."""
+        orden = self._crear_orden()
+        orden.estado = 'COMPLETADO'
+        orden.save()
+
+        self.assertTrue(
+            LogEntry.objects.filter(
+                content_type__model='ordenreparacion',
+                object_pk=str(orden.pk),
+                action=LogEntry.Action.UPDATE,
+            ).exists()
+        )
+
+    def test_axes_registra_intentos_fallidos(self):
+        """Axes debe acumular los intentos fallidos por usuario."""
+        from axes.models import AccessAttempt
+
+        self.client.logout()
+
+        for _ in range(5):
+            self.client.post(
+                reverse('login'),
+                {'username': 'tecnico', 'password': 'incorrecta'},
+            )
+
+        attempt = AccessAttempt.objects.get(username='tecnico')
+        self.assertGreaterEqual(attempt.failures_since_start, 5)
 
     def test_detalle_orden_permite_marcar_completado(self):
         """Debe poder cerrarse una orden desde el detalle, no solo desde el admin."""
