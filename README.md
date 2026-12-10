@@ -47,6 +47,10 @@ Variables principales:
 | `POSTGRES_DB` / `POSTGRES_USER` / `POSTGRES_PASSWORD` | Credenciales de PostgreSQL. |
 | `DB_HOST` / `DB_PORT` | Dentro de Docker: `db` / `5432`. |
 | `GUNICORN_WORKERS` / `GUNICORN_TIMEOUT` | Workers y timeout de Gunicorn. |
+| `AXES_*` | Rate limiting de login (límite, cool-off, habilitado). |
+| `SENTRY_DSN` | Monitoreo de errores; vacío = desactivado. |
+| `BACKUP_DIR` / `BACKUP_RETENTION_DAYS` | Backups locales y retención. |
+| `RCLONE_REMOTE` | Destino offsite opcional (R2/S3 vía rclone). |
 
 ## Levantar la aplicación
 
@@ -153,6 +157,54 @@ GitHub Actions ejecuta en cada push/PR:
 - Build de Tailwind y verificación de que el CSS commiteado esté actualizado.
 
 El workflow está en `.github/workflows/ci.yml`.
+
+## Backups
+
+El script `scripts/backup.sh` genera un dump comprimido de PostgreSQL y un tar de `media/`, aplica retención y opcionalmente sube a un remoto de `rclone`.
+
+```bash
+./scripts/backup.sh
+```
+
+Variables:
+
+- `BACKUP_DIR`: carpeta local (default `./backups`).
+- `BACKUP_RETENTION_DAYS`: días a conservar (default 14).
+- `RCLONE_REMOTE`: destino offsite, por ejemplo `r2:gestion-backups`. Requiere `rclone` configurado.
+
+Para programarlo a diario:
+
+```cron
+0 3 * * * cd /ruta/al/proyecto && ./scripts/backup.sh >> /var/log/gestion-backup.log 2>&1
+```
+
+Restore de base:
+
+```bash
+./scripts/restore.sh backups/gestion_YYYYMMDD_HHMMSS.dump
+```
+
+Al reiniciar el contenedor `web`, el entrypoint vuelve a aplicar migraciones.
+
+Restore de media:
+
+```bash
+docker compose exec -T web tar -xzf - -C /app/media < backups/media_YYYYMMDD_HHMMSS.tar.gz
+```
+
+Un backup local en el mismo VPS no protege contra pérdida del disco. Configurá `RCLONE_REMOTE` y probá un restore real antes de cargar datos definitivos.
+
+## Rate limiting y auditoría
+
+- `django-axes` bloquea intentos de login fallidos por combinación usuario + IP.
+  Configurable con `AXES_ENABLED`, `AXES_FAILURE_LIMIT` y `AXES_COOLOFF_MINUTES`.
+- `django-auditlog` registra altas, cambios y bajas de clientes, equipos, órdenes, insumos, productos y configuración. Los registros se consultan desde el admin.
+
+## Monitoreo
+
+- `/health/` verifica base de datos y sirve para Docker/uptime.
+- Sentry se activa solo si `SENTRY_DSN` está definido. No envía datos personales (`send_default_pii=False`, sin bodies de request).
+- Para uptime externo, apuntá un monitor a `https://tu-dominio/health/`.
 
 ## Base de datos
 
