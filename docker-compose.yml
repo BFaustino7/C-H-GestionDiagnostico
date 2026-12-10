@@ -1,10 +1,6 @@
-# PostgreSQL 17 con extensión pgvector preinstalada
-# - pgvector: habilita embeddings para el asistente IA (Fase 1.5)
-# - Las credenciales se leen de .env (POSTGRES_DB / POSTGRES_USER / POSTGRES_PASSWORD)
-# - Los datos persisten en el volumen nombrado `pgdata`
 services:
   db:
-    image: pgvector/pgvector:pg17
+    image: postgres:17
     container_name: gestion_postgres
     restart: unless-stopped
     environment:
@@ -12,15 +8,39 @@ services:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
-      interval: 10s
+      interval: 5s
       timeout: 5s
-      retries: 5
+      retries: 10
       start_period: 5s
+
+  web:
+    build: .
+    container_name: gestion_web
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DJANGO_SETTINGS_MODULE: nucleo.settings.dev
+      DB_HOST: db
+      DB_PORT: 5432
+    ports:
+      - "8000:8000"
+    volumes:
+      - media:/app/media
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
 
 volumes:
   pgdata:
+  media:
