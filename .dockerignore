@@ -17,3 +17,5 @@ odd
 .ruff_cache
 
 backups
+
+.env.prod

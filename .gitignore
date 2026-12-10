@@ -30,3 +30,13 @@ staticfiles/
 
 # Backups locales
 backups/
+
+# Producción local de deploy
+.env.prod
+
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+deploy/oracle-terraform.zip

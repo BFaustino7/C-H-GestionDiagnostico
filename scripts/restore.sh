@@ -15,10 +15,11 @@ if [[ ! -f "$DB_FILE" ]]; then
     exit 1
 fi
 
-if [[ -f .env ]]; then
+ENV_FILE="${ENV_FILE:-.env}"
+if [[ -f "$ENV_FILE" ]]; then
     set -a
-    # shellcheck disable=SC1091
-    . ./.env
+    # shellcheck disable=SC1090
+    . "$ENV_FILE"
     set +a
 fi
 

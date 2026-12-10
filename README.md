@@ -231,4 +231,5 @@ La configuración de producción (`nucleo.settings.prod`) incluye:
 - `SECURE_PROXY_SSL_HEADER` para Cloudflare Tunnel.
 - `CompressedManifestStaticFilesStorage` para WhiteNoise.
 
-El despliegue con dominio, Cloudflare Tunnel y backups queda para la Fase 2 del roadmap.
+El despliegue en Oracle Cloud Always Free con Cloudflare Tunnel está documentado en
+[`docs/DEPLOY.md`](docs/DEPLOY.md). Usa `docker-compose.prod.yml` y `.env.prod.example`.

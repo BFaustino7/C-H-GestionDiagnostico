@@ -19,10 +19,10 @@ ENV PATH="/app/.venv/bin:$PATH"
 
 COPY . .
 
-RUN mkdir -p /app/media /app/staticfiles \
+RUN mkdir -p /app/media /app/staticfiles /app/.gunicorn \
     && python manage.py collectstatic --noinput --settings=nucleo.settings.dev \
     && chmod +x /app/docker/entrypoint.sh \
-    && chown -R app:app /app
+    && chown -R app:app /app/media /app/staticfiles /app/.gunicorn
 
 USER app
 
