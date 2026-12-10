@@ -1,45 +1,35 @@
 """
-Configuración de seguridad y producción para el proyecto C-H GestionDiagnostico.
+Configuración compartida por todos los entornos.
+Las variantes dev/prod/test importan este módulo y ajustan lo necesario.
 """
 import os
 from pathlib import Path
 
 from dotenv import load_dotenv
 
-# Build paths inside the project like this: BASE_DIR / 'subdir'.
-BASE_DIR = Path(__file__).resolve().parent.parent
+BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
-# Carga las variables del archivo .env (SECRET_KEY, DB_*, etc.)
 load_dotenv(BASE_DIR / '.env')
 
-# SECURITY WARNING: keep the secret key secret in production!
-SECRET_KEY = os.getenv('SECRET_KEY', 'django-insecure-clave-por-defecto-desarrollo')
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.getenv('DEBUG', 'False') == 'True'
+def env_bool(name, default=False):
+    value = os.getenv(name)
+    if value is None:
+        return default
+    return value.strip().lower() in {'1', 'true', 'yes', 'on'}
 
-# Modo produccion explicito (tunel Cloudflare / exposicion a internet).
-# Se define desde el entorno de produccion (PRODUCTION=True), no en .env de desarrollo.
-PRODUCTION = os.getenv('PRODUCTION', 'False') == 'True'
 
-if PRODUCTION:
-    # Django corre detras de Cloudflare Tunnel: Cloudflare termina TLS (https)
-    # y reenvia por HTTP al localhost. Confiar en el header que lo indica.
-    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
-    SECURE_SSL_REDIRECT = True
-    SESSION_COOKIE_SECURE = True
-    CSRF_COOKIE_SECURE = True
-    SECURE_HSTS_SECONDS = 31536000  # 1 año
-    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
-    SECURE_HSTS_PRELOAD = True
-    SECURE_CONTENT_TYPE_NOSNIFF = True
-    X_FRAME_OPTIONS = 'DENY'
+def env_list(name, default=''):
+    return [item.strip() for item in os.getenv(name, default).split(',') if item.strip()]
 
-# Hosts que pueden servir este Django
-allowed_hosts_env = os.getenv('ALLOWED_HOSTS', 'localhost,127.0.0.1')
-ALLOWED_HOSTS = [h.strip() for h in allowed_hosts_env.split(',') if h.strip()]
 
-# Application definition
+# SECRET_KEY se exige en prod.py; dev/test definen un valor local.
+SECRET_KEY = os.getenv('SECRET_KEY', '')
+DEBUG = False
+
+ALLOWED_HOSTS = env_list('ALLOWED_HOSTS', 'localhost,127.0.0.1')
+CSRF_TRUSTED_ORIGINS = env_list('CSRF_TRUSTED_ORIGINS', '')
+
 INSTALLED_APPS = [
     'django.contrib.admin',
     'django.contrib.auth',
@@ -81,41 +71,32 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'nucleo.wsgi.application'
 
-# Database
-# https://docs.djangoproject.com/en/stable/ref/settings/#databases
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql',
-        'NAME': os.getenv('DB_NAME', 'gestion_diagnostico'),
+        'NAME': os.getenv('POSTGRES_DB', os.getenv('DB_NAME', 'gestion_diagnostico')),
+        'USER': os.getenv('POSTGRES_USER', os.getenv('DB_USER', 'gestion')),
+        'PASSWORD': os.getenv('POSTGRES_PASSWORD', os.getenv('DB_PASSWORD', '')),
         'HOST': os.getenv('DB_HOST', 'localhost'),
-        'USER': os.getenv('DB_USER', 'gestion'),
-        'PASSWORD': os.getenv('DB_PASSWORD', ''),
         'PORT': os.getenv('DB_PORT', '5432'),
+        'CONN_MAX_AGE': int(os.getenv('DB_CONN_MAX_AGE', '60')),
     }
 }
 
-# Internationalization
 LANGUAGE_CODE = 'es-ar'
 TIME_ZONE = 'America/Argentina/Buenos_Aires'
 USE_I18N = True
 USE_TZ = True
 
-# Static files (CSS, JavaScript, Images)
-# https://docs.djangoproject.com/en/stable/how/static-files/
 STATIC_URL = 'static/'
-STATICFILES_DIRS = [BASE_DIR / 'nucleo' / 'static',]
+STATICFILES_DIRS = [BASE_DIR / 'nucleo' / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
-# Archivos multimedia (fotos de equipos, documentos)
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
-# Default primary key field type
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-# --- CONFIGURACIÓN DE SEGURIDAD ADICIONAL ---
-
-# Validadores de contraseña
 AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
     {'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator'},
@@ -123,13 +104,17 @@ AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator'},
 ]
 
-# URLs de autenticación
 LOGIN_URL = '/login/'
 LOGIN_REDIRECT_URL = 'tablero'
 LOGOUT_REDIRECT_URL = 'login'
 
-# Logging
-import logging
+# Seguridad que aplica en todos los entornos.
+SECURE_CONTENT_TYPE_NOSNIFF = True
+X_FRAME_OPTIONS = 'DENY'
+SECURE_REFERRER_POLICY = 'same-origin'
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = 'Lax'
+
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,
@@ -146,9 +131,6 @@ LOGGING = {
     },
     'root': {
         'handlers': ['console'],
-        'level': 'INFO',
+        'level': os.getenv('LOG_LEVEL', 'INFO'),
     },
 }
-
-# Seguridad: desactivado DEBUG print
-# El print(">>> DEBUG: ...") fue removido intencionalmente.
