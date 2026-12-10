@@ -9,6 +9,9 @@ Sistema de gestión para taller de refrigeración: clientes, equipos, órdenes d
 - Gunicorn (servidor WSGI)
 - WhiteNoise (archivos estáticos)
 - Tailwind CSS (CSS compilado)
+- uv (dependencias y entorno)
+- Ruff + pre-commit (calidad)
+- GitHub Actions (CI)
 - Docker + Docker Compose
 
 ## Requisitos
@@ -80,24 +83,76 @@ Los tests usan SQLite en memoria y no tocan la base de Docker:
 docker compose exec web python manage.py test --settings=nucleo.settings.test
 ```
 
-También podés correrlos fuera de Docker con el virtualenv:
+Fuera de Docker:
 
 ```bash
-.venv/bin/python manage.py test --settings=nucleo.settings.test
+uv sync
+uv run python manage.py test --settings=nucleo.settings.test
+```
+
+En CI se ejecutan contra PostgreSQL real:
+
+```bash
+uv run python manage.py test --settings=nucleo.settings.test_postgres
 ```
 
 ## Estructura de settings
 
 ```
 nucleo/settings/
-├── base.py   # configuración común
-├── dev.py    # desarrollo local / Docker sin TLS
-├── prod.py   # producción: exige SECRET_KEY, ALLOWED_HOSTS y CSRF_TRUSTED_ORIGINS
-└── test.py   # SQLite en memoria y hashing rápido
+├── base.py         # configuración común
+├── dev.py          # desarrollo local / Docker sin TLS
+├── prod.py         # producción: exige SECRET_KEY, ALLOWED_HOSTS y CSRF_TRUSTED_ORIGINS
+├── test.py         # SQLite en memoria y hashing rápido
+└── test_postgres.py # PostgreSQL real para CI
 ```
 
 `manage.py` usa `dev` por defecto. Docker define `DJANGO_SETTINGS_MODULE=nucleo.settings.dev`.
 En producción se usa `nucleo.settings.prod` y el proceso falla si faltan variables críticas.
+
+## Desarrollo local
+
+```bash
+uv sync
+uv run python manage.py migrate
+uv run python manage.py runserver
+```
+
+Instalar los hooks de pre-commit:
+
+```bash
+uv run pre-commit install
+```
+
+Ruff:
+
+```bash
+uv run ruff check .
+uv run ruff check --fix .
+```
+
+## Frontend (Tailwind)
+
+El CSS se compila a `nucleo/static/css/app.css`. El navegador **no instala Tailwind**: solo descarga el CSS ya compilado. Node solo es necesario para desarrollar o para CI.
+
+```bash
+npm ci
+npm run build:css    # compila una vez
+npm run watch:css    # compila al guardar
+```
+
+`staticfiles/` es salida de `collectstatic` y no se versiona; la genera Docker/CI.
+
+## CI
+
+GitHub Actions ejecuta en cada push/PR:
+
+- Ruff.
+- `manage.py check` y control de migraciones.
+- Tests contra PostgreSQL 17.
+- Build de Tailwind y verificación de que el CSS commiteado esté actualizado.
+
+El workflow está en `.github/workflows/ci.yml`.
 
 ## Base de datos
 
