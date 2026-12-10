@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: gestion_test
+          POSTGRES_USER: gestion
+          POSTGRES_PASSWORD: gestion
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U gestion -d gestion_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      POSTGRES_DB: gestion_test
+      POSTGRES_USER: gestion
+      POSTGRES_PASSWORD: gestion
+      DB_HOST: localhost
+      DB_PORT: 5432
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Install uv
+        run: pip install uv
+
+      - name: Install dependencies
+        run: uv sync --frozen
+
+      - name: Lint
+        run: uv run ruff check .
+
+      - name: Django check
+        run: uv run python manage.py check --settings=nucleo.settings.test_postgres
+
+      - name: Check migrations
+        run: uv run python manage.py makemigrations --check --dry-run --settings=nucleo.settings.test_postgres
+
+      - name: Tests
+        run: uv run python manage.py test --settings=nucleo.settings.test_postgres
+
+  css:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run build:css
+
+      - name: Check compiled CSS is up to date
+        run: git diff --exit-code -- nucleo/static/css/app.css

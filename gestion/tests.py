@@ -17,7 +17,7 @@ from gestion.models import Cliente, Equipo, OrdenReparacion
 from nucleo.views import servir_media
 
 
-@override_settings(DEBUG=True, DATABASES={'default': {'ENGINE': 'django.db.backends.sqlite3', 'NAME': 'test'}})
+@override_settings(DEBUG=True)
 class GestionTests(TestCase):
     """Tests mínimos para los flujos críticos de gestión."""
 
@@ -58,7 +58,6 @@ class GestionTests(TestCase):
 
     def test_api_evento_fecha_pasada(self):
         """Test que el API de calendario rechaza fechas pasadas."""
-        from gestion.models import EventoCalendario
         response = self.client.post(
             reverse('crear_evento_api'),
             data={'tipo': 'TURNO', 'fecha_hora': '2020-01-15T10:00:00', 'titulo': 'Passado', 'descripcion': 'Test'},
