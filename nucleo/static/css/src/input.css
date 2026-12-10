@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import "tailwindcss" source(none);
 
 /* Scan Django templates and form widgets for utility classes */
 @source "../../../../gestion/templates";
