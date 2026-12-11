@@ -83,7 +83,7 @@ El dominio ya está registrado: `hhrefrigeracion.com`.
    - Subdomain: `app`
    - Domain: `hhrefrigeracion.com`
    - Service: `http://web:8000`
-5. Cloudflare crea el CNAME `app.hhrefrigeracion.com` automáticamente.
+5. Cloudflare crea el CNAME `www.hhrefrigeracion.com` automáticamente.
 
 ## 5. Preparar el proyecto en la VM
 
@@ -104,8 +104,8 @@ Valores importantes:
 
 ```env
 SECRET_KEY=...
-ALLOWED_HOSTS=app.hhrefrigeracion.com,127.0.0.1
-CSRF_TRUSTED_ORIGINS=https://app.hhrefrigeracion.com
+ALLOWED_HOSTS=www.hhrefrigeracion.com,127.0.0.1
+CSRF_TRUSTED_ORIGINS=https://www.hhrefrigeracion.com
 POSTGRES_DB=gestion_diagnostico
 POSTGRES_USER=gestion
 POSTGRES_PASSWORD=...
@@ -133,14 +133,14 @@ docker compose --env-file .env.prod -f docker-compose.prod.yml exec web \
 Verificar:
 
 ```bash
-curl -I https://app.hhrefrigeracion.com/health/
-curl -I https://app.hhrefrigeracion.com/login/
+curl -I https://www.hhrefrigeracion.com/health/
+curl -I https://www.hhrefrigeracion.com/login/
 ```
 
 ## 6. Proteger el admin con Cloudflare Access
 
 1. Zero Trust → **Access → Applications → Add an application → Self-hosted**.
-2. Application domain: `app.hhrefrigeracion.com`, path `admin`.
+2. Application domain: `www.hhrefrigeracion.com`, path `admin`.
 3. Policy: **Allow** con emails de las personas autorizadas.
 4. Repetir para `registro` si corresponde.
 5. Probar en una ventana privada: `/admin/` debe pedir OTP por email antes de llegar a Django.
