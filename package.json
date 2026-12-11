@@ -1,7 +1,7 @@
 {
   "scripts": {
-    "build:css": "tailwindcss -i ./nucleo/static/css/src/input.css -o ./nucleo/static/css/app.css --minify",
-    "watch:css": "tailwindcss -i ./nucleo/static/css/src/input.css -o ./nucleo/static/css/app.css --watch"
+    "build:css": "tailwindcss -i ./assets/css/input.css -o ./nucleo/static/css/app.css --minify",
+    "watch:css": "tailwindcss -i ./assets/css/input.css -o ./nucleo/static/css/app.css --watch"
   },
   "dependencies": {
     "@tailwindcss/cli": "^4.3.3",

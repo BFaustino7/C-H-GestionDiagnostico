@@ -1,8 +1,8 @@
 @import "tailwindcss" source(none);
 
 /* Scan Django templates and form widgets for utility classes */
-@source "../../../../gestion/templates";
-@source "../../../../gestion/forms.py";
+@source "../../gestion/templates";
+@source "../../gestion/forms.py";
 
 /* ========================
    SCADA DESIGN SYSTEM
